@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b2530" />
+  <title>Verify your medicine – PharmaChain</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/"><span class="logo-mark">⛓</span>PharmaChain</a>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/portal.html">Supply Chain Portal</a>
+      <a href="/verify.html" class="active">Verify Medicine</a>
+      <a href="/dashboard.html">Analytics</a>
+    </div>
+  </nav>
+
+  <main class="verify-shell">
+    <div id="scan-panel">
+      <h1 style="text-align:center">Is my medicine genuine?</h1>
+      <p class="muted" style="text-align:center;margin-top:-4px">Scan the QR code on the pack. We check its manufacturer signature and full journey on the blockchain.</p>
+
+      <div class="card">
+        <div class="scanner hidden" id="scanner"><video id="video" playsinline muted></video><div class="frame"></div></div>
+        <canvas id="canvas" class="hidden"></canvas>
+        <div class="btn-row" style="justify-content:center;margin-top:12px">
+          <button class="btn lg" id="cam-btn">📷 Scan with camera</button>
+          <label class="btn lg secondary" style="cursor:pointer">🖼 Upload photo<input type="file" accept="image/*" capture="environment" id="file" class="hidden" /></label>
+        </div>
+        <p class="small muted" id="cam-note" style="text-align:center;margin:8px 0 0"></p>
+
+        <div class="divider">or enter the code printed under the QR</div>
+        <form id="manual" class="grid" style="gap:10px">
+          <input name="code" placeholder="PHU1.XXXXXX-…" autocomplete="off" style="font-family:var(--mono)" />
+          <label class="field"><span>Your city (helps detect copied labels)</span><input name="location" id="location" placeholder="e.g. Bengaluru" /></label>
+          <button class="btn" type="submit">Verify</button>
+        </form>
+      </div>
+
+      <div class="card" id="demo-card">
+        <h3>Try sample packs</h3>
+        <p class="small muted">Sample codes generated from the demo network.</p>
+        <div id="demo-list" class="grid" style="gap:6px"></div>
+      </div>
+    </div>
+
+    <div id="result-panel" class="hidden"></div>
+  </main>
+
+  <script src="/vendor/jsQR.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/verify.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Batch labels – PharmaChain</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/"><span class="logo-mark">⛓</span>PharmaChain</a>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/portal.html">Supply Chain Portal</a>
+      <a href="/verify.html">Verify Medicine</a>
+      <a href="/dashboard.html">Analytics</a>
+    </div>
+  </nav>
+  <main class="container">
+    <div id="error"></div>
+    <div class="card" id="batch-card"><p class="muted">Loading…</p></div>
+    <div class="card">
+      <div class="card-head no-print">
+        <h3>Unit QR labels</h3>
+        <div class="btn-row">
+          <button class="btn secondary" id="prev">← Previous</button>
+          <span id="range" class="muted small" style="align-self:center"></span>
+          <button class="btn secondary" id="next">Next →</button>
+          <button class="btn" onclick="window.print()">🖨 Print</button>
+        </div>
+      </div>
+      <p class="small muted no-print">Each unit label carries an ECDSA signature by the manufacturer. Print and attach to individual packs; consumers scan it with the verification app.</p>
+      <div class="label-grid" id="labels"></div>
+    </div>
+  </main>
+  <script src="/js/common.js"></script>
+  <script>
+    (async () => {
+      const { api, esc, fmtNum, badge } = PC;
+      const batchId = new URLSearchParams(location.search).get('batch');
+      const PAGE = 24;
+      let offset = 0;
+      let batch;
+      const showError = (m) => (document.getElementById('error').innerHTML = `<div class="alert-box error">${esc(m)}</div>`);
+      if (!batchId) return showError('No batch specified.');
+      try {
+        const [b, label] = await Promise.all([api(`/batches/${encodeURIComponent(batchId)}`), api(`/batches/${encodeURIComponent(batchId)}/label`)]);
+        batch = b;
+        document.title = `Labels – ${b.batchId}`;
+        document.getElementById('batch-card').innerHTML = `<div class="batch-label"><img src="${label.qr}" alt="Batch QR" />
+          <div><h2>${esc(b.productName)} <span class="muted small">${esc(b.genericName)} ${esc(b.strength)}</span></h2>
+          <dl class="kv"><dt>Batch</dt><dd>${esc(b.batchId)}</dd><dt>Status</dt><dd>${badge(b.status)}</dd><dt>Manufacturer</dt><dd>${esc(b.manufacturerName)}</dd>
+          <dt>GTIN</dt><dd>${esc(b.gtin)}</dd><dt>Mfg / Exp</dt><dd>${esc(b.mfgDate)} / ${esc(b.expiryDate)}</dd><dt>Units</dt><dd>${fmtNum(b.quantity)}</dd>
+          <dt>Storage</dt><dd>${b.storageMin}–${b.storageMax} °C</dd></dl>
+          <p style="margin:10px 0 4px"><strong>RFID SGTIN-96 EPC</strong></p><span class="rfid-chip">${esc(label.epc)}</span>
+          <p class="small muted" style="margin:4px 0 0">${esc(label.rfidUri)}</p></div></div>`;
+      } catch (e) {
+        return showError(e.message);
+      }
+      async function load() {
+        const box = document.getElementById('labels');
+        box.innerHTML = '<p class="muted">Generating signed labels…</p>';
+        try {
+          const r = await api(`/batches/${encodeURIComponent(batchId)}/units?offset=${offset}&limit=${PAGE}`);
+          document.getElementById('range').textContent = `Units ${offset + 1}–${offset + r.labels.length} of ${fmtNum(r.quantity)}`;
+          document.getElementById('prev').disabled = offset === 0;
+          document.getElementById('next').disabled = offset + PAGE >= r.quantity;
+          box.innerHTML = r.labels
+            .map((l) => `<div class="unit-label"><img src="${l.qr}" alt="QR ${esc(l.unitId)}" />
+              <div class="pn">${esc(batch.productName)} ${esc(batch.strength)}</div>
+              <div class="meta">Serial ${String(l.serial).padStart(6, '0')} · Exp ${esc(batch.expiryDate)}</div>
+              <div class="meta mono">${esc(l.unitId)}</div>${l.dispensed ? '<div class="meta no-print"><span class="badge b-neutral">dispensed</span></div>' : ''}</div>`)
+            .join('');
+        } catch (e) {
+          box.innerHTML = '';
+          showError(e.status === 401 ? 'Sign in to the Supply Chain Portal (as the manufacturer, custodian or regulator) to print unit labels.' : e.message);
+        }
+      }
+      document.getElementById('prev').onclick = () => { offset = Math.max(0, offset - PAGE); load(); };
+      document.getElementById('next').onclick = () => { offset += PAGE; load(); };
+      load();
+    })();
+  </script>
+</body>
+</html>

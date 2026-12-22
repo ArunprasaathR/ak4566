@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supply Chain Portal – PharmaChain</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/"><span class="logo-mark">⛓</span>PharmaChain</a>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/portal.html" class="active">Supply Chain Portal</a>
+      <a href="/verify.html">Verify Medicine</a>
+      <a href="/dashboard.html">Analytics</a>
+    </div>
+  </nav>
+
+  <!-- Login -->
+  <main class="container hidden" id="login-view" style="max-width:920px">
+    <div class="grid grid-2" style="align-items:start">
+      <div class="card">
+        <h2>Participant sign-in</h2>
+        <p class="muted small">Each participant signs transactions with its own secp256k1 key pair. Sign in to act on the supply chain.</p>
+        <form id="login-form" class="grid" style="gap:12px">
+          <label class="field"><span>Username</span><input name="username" autocomplete="username" required /></label>
+          <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required /></label>
+          <div id="login-error"></div>
+          <button class="btn" type="submit">Sign in</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Demo accounts</h3>
+        <p class="small muted">Password for every demo account: <code>password123</code>. Click to fill.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Username</th><th>Role</th><th>Organisation</th></tr></thead>
+            <tbody id="demo-accounts">
+              <tr data-u="regulator"><td><a href="#">regulator</a></td><td>Regulator</td><td>Central Drug Regulatory Authority</td></tr>
+              <tr data-u="sunrise"><td><a href="#">sunrise</a></td><td>Manufacturer</td><td>Sunrise Pharmaceuticals Ltd</td></tr>
+              <tr data-u="medicore"><td><a href="#">medicore</a></td><td>Manufacturer</td><td>Medicore Laboratories</td></tr>
+              <tr data-u="primelog"><td><a href="#">primelog</a></td><td>Distributor</td><td>PrimeLogistics Distribution</td></tr>
+              <tr data-u="swiftmed"><td><a href="#">swiftmed</a></td><td>Distributor</td><td>SwiftMed Distributors</td></tr>
+              <tr data-u="healthbridge"><td><a href="#">healthbridge</a></td><td>Wholesaler</td><td>HealthBridge Wholesale</td></tr>
+              <tr data-u="citycare"><td><a href="#">citycare</a></td><td>Pharmacy</td><td>CityCare Pharmacy</td></tr>
+              <tr data-u="greencross"><td><a href="#">greencross</a></td><td>Pharmacy</td><td>GreenCross Pharmacy</td></tr>
+              <tr data-u="mediquick"><td><a href="#">mediquick</a></td><td>Pharmacy</td><td>MediQuick Pharmacy <span class="sub">licence expired</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- App -->
+  <main class="container hidden" id="app-view">
+    <div class="page-head">
+      <div>
+        <h1 id="me-name"></h1>
+        <p id="me-meta"></p>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" id="refresh-btn">↻ Refresh</button>
+        <button class="btn secondary" id="logout-btn">Sign out</button>
+      </div>
+    </div>
+    <div id="licence-warning"></div>
+    <div class="tabs" id="tabs"></div>
+    <section id="tab-content"></section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/portal.js"></script>
+</body>
+</html>

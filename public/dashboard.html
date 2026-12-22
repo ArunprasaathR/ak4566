@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supply Chain Analytics – PharmaChain</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/"><span class="logo-mark">⛓</span>PharmaChain</a>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/portal.html">Supply Chain Portal</a>
+      <a href="/verify.html">Verify Medicine</a>
+      <a href="/dashboard.html" class="active">Analytics</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1>Supply Chain Analytics</h1>
+        <p>Bottlenecks, fraud attempts and product movement – computed live from the blockchain. <span id="updated" class="small muted"></span></p>
+      </div>
+      <div class="btn-row">
+        <select id="days" style="width:150px" aria-label="Time range">
+          <option value="14">Last 14 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="60">Last 60 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+        <button class="btn secondary" id="refresh">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div class="grid grid-4" id="kpis"></div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h3>Product movement</h3><span class="small muted">supply-chain events per day</span></div>
+        <div class="chart-box"><canvas id="c-movement"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Units dispensed to patients</h3><span class="small muted">per day</span></div>
+        <div class="chart-box"><canvas id="c-dispensed"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h3>Bottlenecks</h3><span class="small muted">average hours per stage</span></div>
+        <p class="small" id="bottleneck-text" style="margin-top:-6px"></p>
+        <div class="chart-box tall"><canvas id="c-stages"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Delayed shipments</h3><span class="small muted">in transit longer than 72 h</span></div>
+        <div id="delayed"></div>
+        <h3 style="margin-top:18px">Busiest routes</h3>
+        <div id="routes"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h3>Fraud attempts over time</h3><span class="small muted">per day</span></div>
+        <div class="chart-box"><canvas id="c-fraud"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Fraud attempts by type</h3><span class="small muted">all time</span></div>
+        <div class="chart-box"><canvas id="c-fraudtype"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h3>Batch status</h3></div>
+        <div class="chart-box"><canvas id="c-status"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Consumer verification results</h3></div>
+        <div class="chart-box"><canvas id="c-scans"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Fraud hotspots</h3><span class="small muted">counterfeit / suspicious scans by city</span></div>
+        <div id="hotspots"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h3>Stock on hand by participant</h3><span class="small muted">units</span></div>
+        <div class="chart-box tall"><canvas id="c-inventory"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Alerts</h3><span class="small muted">latest on-chain events</span></div>
+        <ul class="alert-feed" id="alerts"></ul>
+      </div>
+    </div>
+
+    <div class="card" id="explorer" style="margin-top:16px">
+      <div class="card-head">
+        <h3>Blockchain explorer</h3>
+        <div class="btn-row">
+          <form id="tx-search" class="btn-row"><input name="q" placeholder="Block # or transaction hash" style="width:280px;font-family:var(--mono)" /><button class="btn secondary">Find</button></form>
+          <button class="btn" id="verify-chain">🔒 Verify chain integrity</button>
+        </div>
+      </div>
+      <div id="integrity"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Block</th><th>Time</th><th>Transaction</th><th>Hash</th><th>Previous hash</th><th>Nonce</th></tr></thead>
+        <tbody id="blocks"></tbody>
+      </table></div>
+      <div style="text-align:center;margin-top:10px"><button class="btn secondary" id="older">Load older blocks</button></div>
+    </div>
+  </main>
+
+  <script src="/vendor/chart.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PharmaChain – Blockchain Track &amp; Trace for Counterfeit Prevention</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/"><span class="logo-mark">⛓</span>PharmaChain</a>
+    <div class="links">
+      <a href="/" class="active">Home</a>
+      <a href="/portal.html">Supply Chain Portal</a>
+      <a href="/verify.html">Verify Medicine</a>
+      <a href="/dashboard.html">Analytics</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="inner">
+      <span class="code">27ITPS045</span>
+      <h1>Block-chain-Powered Supply Chain Tracking System for Counterfeit Prevention in Pharma Industry</h1>
+      <p>Every medicine batch is digitally tagged at origin with signed QR codes and SGTIN-96 RFID tags. Each change of custody is a
+        digitally signed transaction sealed in a proof-of-work blockchain, compliance rules are enforced by a smart contract, and
+        anyone can scan a pack to verify it is genuine.</p>
+      <div class="btn-row" style="margin-top:22px">
+        <a class="btn lg" href="/verify.html">Verify a medicine</a>
+        <a class="btn lg secondary" href="/portal.html">Open supply chain portal</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card" style="margin-top:-36px">
+      <h3>Live network</h3>
+      <div class="grid grid-4" id="stats">
+        <div class="kpi"><div class="label">Blocks</div><div class="value" data-k="blocks">–</div></div>
+        <div class="kpi"><div class="label">Tracked batches</div><div class="value" data-k="batches">–</div></div>
+        <div class="kpi"><div class="label">Consumer scans</div><div class="value" data-k="scans">–</div></div>
+        <div class="kpi"><div class="label">Fraud attempts blocked</div><div class="value" data-k="fraudAttempts">–</div></div>
+      </div>
+      <p class="small muted" id="integrity" style="margin:8px 0 0">Checking chain integrity…</p>
+    </div>
+
+    <h2 style="margin-top:28px">Solution modules</h2>
+    <div class="grid grid-3">
+      <div class="card module-card">
+        <span class="tag">Module 1 · Dependent</span>
+        <h3>QR Code &amp; RFID Tagging</h3>
+        <p>Manufacturers register a batch and receive a GS1 SGTIN-96 RFID EPC plus ECDSA-signed batch and unit QR labels. Forged labels fail signature checks.</p>
+        <a class="btn secondary sm" href="/portal.html">Register &amp; print labels →</a>
+      </div>
+      <div class="card module-card">
+        <span class="tag">Module 2 · Dependent</span>
+        <h3>Blockchain Transaction Logging</h3>
+        <p>Every ship / receive / dispense event is signed by the participant's private key and mined into a hash-linked block with a Merkle root.</p>
+        <a class="btn secondary sm" href="/dashboard.html#explorer">Explore the chain →</a>
+      </div>
+      <div class="card module-card">
+        <span class="tag">Module 3 · Dependent</span>
+        <h3>Smart Contracts for Compliance</h3>
+        <p>Custody, licences, allowed distribution paths, shelf life, cold-chain limits and expiry dates are enforced automatically; breaches are logged on-chain.</p>
+        <a class="btn secondary sm" href="#rules">View rules →</a>
+      </div>
+      <div class="card module-card">
+        <span class="tag">Module 4 · Independent</span>
+        <h3>Consumer Verification App</h3>
+        <p>Scan a pack with the phone camera (or upload a photo) to see if it is genuine, recalled, expired or a suspected clone – plus its full journey.</p>
+        <a class="btn secondary sm" href="/verify.html">Scan a pack →</a>
+      </div>
+      <div class="card module-card">
+        <span class="tag">Module 5 · Independent</span>
+        <h3>Supply Chain Analytics Dashboard</h3>
+        <p>Visualise bottlenecks (dwell and transit time per stage), fraud attempts by type and location, inventory and product movement.</p>
+        <a class="btn secondary sm" href="/dashboard.html">Open dashboard →</a>
+      </div>
+      <div class="card module-card">
+        <span class="tag">Regulator</span>
+        <h3>Oversight &amp; Recalls</h3>
+        <p>The regulator onboards participants, manages licences, recalls batches and releases quarantined stock – all as signed transactions.</p>
+        <a class="btn secondary sm" href="/portal.html">Sign in as regulator →</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px">
+      <h3>Custody flow enforced by the smart contract</h3>
+      <div class="flow" style="margin:14px 0">
+        <span class="node">Manufacturer</span><span class="arrow">→</span>
+        <span class="node">Distributor</span><span class="arrow">→</span>
+        <span class="node">Wholesaler <span class="small muted">(optional)</span></span><span class="arrow">→</span>
+        <span class="node">Pharmacy</span><span class="arrow">→</span>
+        <span class="node">Patient (scan &amp; verify)</span>
+      </div>
+    </div>
+
+    <div class="card" id="rules">
+      <h3>Compliance rules (PharmaCompliance contract)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rule</th><th>Enforcement</th></tr></thead>
+          <tbody id="rules-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    (async () => {
+      try {
+        const [a, cfg] = await Promise.all([PC.api('/analytics'), PC.api('/config')]);
+        document.querySelectorAll('#stats [data-k]').forEach((el) => (el.textContent = PC.fmtNum(a.kpis[el.dataset.k])));
+        const r = cfg.rules;
+        const rules = [
+          ['Only licensed, active participants may act', 'Licence expiry / suspension checked on every transaction'],
+          ['Only the current custodian may ship a batch', 'Unauthorised transfer attempts are blocked and logged'],
+          ['Only the addressed receiver may accept a shipment', 'Interception attempts are blocked and logged'],
+          ['Allowed paths: ' + Object.entries(cfg.allowedFlows).map(([k, v]) => `${PC.roleLabel(k)} → ${v.map(PC.roleLabel).join(' / ')}`).join('; '), 'Any other path is rejected'],
+          [`New batches need ≥ ${r.minShelfLifeAtReleaseDays} days shelf life`, 'Checked at registration'],
+          [`Shipments need ≥ ${r.minShelfLifeForShipmentDays} days shelf life`, 'Near-expiry stock cannot enter distribution'],
+          ['Expired batches are blocked automatically', 'Contract authority issues an EXPIRE transaction on the expiry date'],
+          ['Cold-chain limits on dispatch & arrival', 'Hot dispatch rejected; excursion on arrival auto-quarantines the batch'],
+          ['Recalled / quarantined stock cannot move or be sold', 'Regulator (or the manufacturer) recalls; regulator releases quarantine'],
+          ['GTIN / RFID tag must belong to the manufacturer', 'Cloned or mismatched tags rejected'],
+          ['Each unit can be dispensed only once', 'Duplicate (cloned) packs are blocked'],
+          [`A pack scanned > ${r.cloneScanThreshold} times or in ≥ ${r.cloneLocationThreshold} places is flagged`, 'Consumer app warns of a cloned label'],
+        ];
+        document.getElementById('rules-body').innerHTML = rules.map(([a, b]) => `<tr><td>${PC.esc(a)}</td><td>${PC.esc(b)}</td></tr>`).join('');
+        const v = await PC.api('/chain/verify');
+        document.getElementById('integrity').innerHTML = v.valid
+          ? `✅ Chain verified: ${PC.fmtNum(v.blocks)} blocks and ${PC.fmtNum(v.transactions)} signed transactions re-validated in ${v.checkedInMs} ms.`
+          : `❌ Integrity failure at block #${v.blockIndex}: ${PC.esc(v.error)}`;
+      } catch (e) {
+        document.getElementById('integrity').textContent = 'Could not reach the server: ' + e.message;
+      }
+    })();
+  </script>
+</body>
+</html>
